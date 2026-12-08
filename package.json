@@ -1,0 +1,50 @@
+{
+  "name": "@orderfill/sdk",
+  "version": "0.1.0",
+  "description": "OrderFill: trade your own MT5 account from anywhere, by canonical symbol name",
+  "license": "SEE LICENSE IN LICENSE",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/orderfill/orderfill-js.git"
+  },
+  "bugs": {
+    "email": "support@orderfill.trade"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "bun run build"
+  },
+  "devDependencies": {
+    "@types/bun": "1.3.14",
+    "typescript": "5.9.3"
+  },
+  "engines": {
+    "bun": ">=1.1.0",
+    "node": ">=20.0.0"
+  },
+  "homepage": "https://orderfill.trade/docs/sdks/typescript",
+  "keywords": [
+    "orderfill",
+    "metatrader",
+    "mt5",
+    "trading",
+    "forex",
+    "sdk"
+  ],
+  "sideEffects": false
+}

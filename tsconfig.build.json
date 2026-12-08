@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "outDir": "dist",
+    // Built without Bun's types so the published package works on Node, in the
+    // browser and in Workers. DOM supplies fetch, Response, URL, crypto and
+    // setTimeout — the only platform APIs this library touches.
+    "types": [],
+    "lib": ["ES2022", "DOM"]
+  },
+  "include": ["src"]
+}
