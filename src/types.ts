@@ -316,6 +316,22 @@ export interface Health {
   readonly build: number;
   /** The account's engine session: READY, or DEGRADED while it reconnects to the broker. */
   readonly state: string;
+  /**
+   * While a connect is under way: what it is doing. Present on `health({ wake: false })`
+   * for an account that is not connected yet; null or absent otherwise.
+   */
+  readonly connecting?: Connecting | null;
+}
+
+/** The steps of logging an account in, in order. */
+export interface Connecting {
+  readonly stage: "preparing" | "finding_server" | "logging_in";
+  /** Unix milliseconds when this stage began. */
+  readonly startedAt: number;
+  /** Which try this is, from 1. */
+  readonly attempt: number;
+  /** True when the broker is slower to answer than usual. */
+  readonly slow?: true;
 }
 
 export interface MarginInput {

@@ -36,6 +36,8 @@ const server = Bun.serve({
     if (url.pathname === `/v1/accounts/${ID}/health`) {
       return (healthReplies.shift() ?? (() => json({ health: { connected: true, tradeAllowed: true, pingMs: 30, build: 5000, state: "READY" } })))();
     }
+    // After the login the broker's name is known (an empty label is filled from it).
+    if (req.method === "GET" && url.pathname === `/v1/accounts/${ID}`) return json({ account: { ...account, label: "JOHN DOE" } });
     if (url.pathname === `/v1/accounts/${ID}/executions`) return json({ executions: [] });
     if (req.method === "POST" && url.pathname === `/v1/accounts/${ID}/orders`) {
       restOrders.push({ key: req.headers.get("idempotency-key") });
@@ -118,6 +120,29 @@ test("connect twice is the same account, and waits until it can trade", async ()
   expect(again.created).toBe(false);
   expect(again.account.login).toBe("49867700"); // old `{ account: { id } }` code still reads it
   await client.close();
+});
+
+test("connect hands back the account as it is after the login, label included", async () => {
+  const client = new OrderFill({ token: "t", baseUrl: base });
+  const account = await client.connect({ login: "49867700", password: "pw", server: "HFMarketsGlobal-Demo" });
+  expect(account.account.label).toBe("JOHN DOE");
+  const later = await client.connect({ login: "49867700", password: "pw", server: "HFMarketsGlobal-Demo", wait: false });
+  expect(later.account.label).toBeNull(); // no wait, no login yet: as saved
+  await client.close();
+});
+
+test("connect works with no WebSocket at all (Node before 22 without ws)", async () => {
+  const saved = globalThis.WebSocket;
+  // @ts-expect-error simulating Node 20
+  delete globalThis.WebSocket;
+  try {
+    const client = new OrderFill({ token: "t", baseUrl: base });
+    const account = await client.connect({ login: "49867700", password: "pw", server: "HFMarketsGlobal-Demo" });
+    expect(account.account.label).toBe("JOHN DOE");
+    await client.close();
+  } finally {
+    globalThis.WebSocket = saved;
+  }
 });
 
 test("a login the broker refuses fails at once with login_failed", async () => {

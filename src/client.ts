@@ -303,7 +303,8 @@ export class OrderFill {
     if (this.#options.transport !== "rest") {
       // Opened now, so the first order already has it. A failure here is not the
       // caller's problem: orders go over REST until the socket is up.
-      void this.#socket().open().catch(() => {});
+      // Inside the promise: on Node before 22 without `ws`, building the socket throws.
+      void Promise.resolve().then(() => this.#socket().open()).catch(() => {});
     }
     const account = new ConnectedAccount(this.#options.transport === "rest" ? viaRest : request, {
       stream: () => this.#socket(),
@@ -348,6 +349,9 @@ export class OrderFill {
       }
       await sleep(Math.min(2_000, Math.max(0, deadline - Date.now())));
     }
+    // The login fills in what only the broker knows (an empty label becomes the account's
+    // name), so hand back the account as it is now. A failed re-read keeps what we have.
+    account.account = await account.get().catch(() => account.account);
     account.markReady();
     return account;
   }

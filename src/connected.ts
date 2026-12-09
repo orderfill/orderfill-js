@@ -182,8 +182,8 @@ export class Feed<T> implements AsyncIterable<T> {
 
 /** One trading account, connected: every account call, its live feeds, and its state. */
 export class ConnectedAccount extends AccountHandle {
-  /** The account as stored: login, server, label, status. */
-  readonly account: Account;
+  /** The account as stored: login, server, label, status. Re-read once the login completes. */
+  account: Account;
   /** Set when the account was saved but cannot connect yet; show it to whoever is waiting. */
   readonly notice: string | null;
   /** False when this login was already connected, and this is the same account again. */
