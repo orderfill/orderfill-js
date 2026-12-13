@@ -262,6 +262,23 @@ describe("the v1 contract's client rules", () => {
     expect(calls[3]?.path).toBe("/v1/accounts/acc-1/positions?filter=losing");
   });
 
+  test("stops in pips or percent and closing by percent reach the server", async () => {
+    const { client, calls } = stub(() => ({
+      body: {
+        result: { ok: true, ticket: "1", price: null, message: "done", requested: 0, closed: 0, pending: [], failures: [] },
+      },
+    }));
+    const account = client.account("acc-1");
+    await account.placeOrder({ symbol: "XAUUSD", side: "buy", volume: 0.1, stopLossPips: 20, takeProfitPercent: 1 });
+    await account.modifyPosition("9", { stopLossPips: 15 });
+    await account.closePosition("9", { percent: 50 });
+    await account.closePositions({ symbol: "XAUUSD", percent: 50 });
+    expect(calls[0]?.body).toMatchObject({ stopLossPips: 20, takeProfitPercent: 1 });
+    expect(calls[1]?.body).toEqual({ stopLossPips: 15 });
+    expect(calls[2]?.path).toBe("/v1/accounts/acc-1/positions/9?percent=50");
+    expect(calls[3]?.path).toBe("/v1/accounts/acc-1/positions?symbol=XAUUSD&percent=50");
+  });
+
   test("a check is not a trade: no key, and it goes to /orders/check", async () => {
     const { client, calls } = stub(() => ({ body: { check: { ok: true, margin: 1, marginFree: 2, message: "Done" } } }));
     const check = await client.account("acc-1").checkOrder({ symbol: "XAUUSD", side: "buy", volume: 0.1 });

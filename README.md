@@ -179,12 +179,19 @@ every official SDK.
 | `account.placeOrder(input, key?)` | Market, limit or stop. |
 | `account.checkOrder(input)` | What the broker would say, margin included. Needs only `read`. |
 | `account.cancelOrder(ticket, key?)` | Cancel a working order. |
-| `account.modifyPosition(ticket, { stopLoss?, takeProfit? }, key?)` | Move stops. |
-| `account.closePosition(ticket, { volume? }, key?)` | Close all or part of a position. |
-| `account.closePositions({ symbol?, filter? }, key?)` | Bulk close; `filter` is `profitable` or `losing`. |
+| `account.modifyPosition(ticket, { stopLoss?, takeProfit? }, key?)` | Move stops (price, `...Pips` or `...Percent`). |
+| `account.closePosition(ticket, { volume?, percent? }, key?)` | Close all or part of a position. |
+| `account.closePositions({ symbol?, filter?, percent? }, key?)` | Bulk close; `filter` is `profitable` or `losing`. |
 | `account.closeAll` / `closeProfitable` / `closeLosing(symbol?, key?)` | The same, by filter. |
 | `account.setSymbolMap({ XAUUSD: ["XAUUSDm", "GOLD"] })` | Your broker's spellings, tried in order. Also accepted by `connect()` as `symbolMap`. |
 | `account.modifyOrder(ticket, { price?, stopLoss?, takeProfit? }, key?)` | Move a pending order. Anything left out is kept. |
+
+A stop can be a price (`stopLoss`), a distance in pips (`stopLossPips`) or a percent of the entry price (`stopLossPercent`); the same for `takeProfit`. Give each stop one way only. A close can be by lots or by percent, not both.
+
+```ts
+await account.placeOrder({ symbol: "XAUUSD", side: "buy", volume: 0.1, stopLossPips: 20, takeProfitPercent: 1 });
+await account.closePosition(ticket, { percent: 50 }); // half, rounded down to the lot step
+```
 
 **Team**
 
@@ -251,7 +258,7 @@ npm install @orderfill/sdk
 
 ## Help
 
-Docs: <https://orderfill.trade/docs>. Questions and problems: <support@orderfill.trade>.
+Docs: <https://docs.orderfill.trade>. Questions and problems: <support@orderfill.trade>.
 
 ## Licence
 

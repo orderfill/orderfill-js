@@ -101,9 +101,6 @@ export interface AddAccountResult {
   readonly created: boolean;
 }
 
-/** @deprecated The result of `addAccount`; `connect` now returns a connected account. */
-export type ConnectAccountResult = AddAccountResult;
-
 export interface AccountSnapshot {
   readonly login: string;
   readonly currency: string;
@@ -202,6 +199,12 @@ export interface OrderResult {
   };
   /** MT4 only: after a partial close, the ticket the rest of the position now has. */
   readonly remainingTicket?: string;
+  /** The stop loss price that was set. */
+  readonly stopLoss?: number;
+  /** The take profit price that was set. */
+  readonly takeProfit?: number;
+  /** The lots a close actually closed. */
+  readonly volume?: number;
 }
 
 export interface PlaceOrderInput {
@@ -215,11 +218,44 @@ export interface PlaceOrderInput {
   readonly kind?: OrderKind;
   readonly volume: number;
   readonly price?: number;
+  /** Each stop is given one way only: a price, a distance in pips, or a percent of the entry price. */
   readonly stopLoss?: number;
+  readonly stopLossPips?: number;
+  readonly stopLossPercent?: number;
   readonly takeProfit?: number;
+  readonly takeProfitPips?: number;
+  readonly takeProfitPercent?: number;
   readonly comment?: string;
   /** Your own MetaTrader magic number. OrderFill's (20250101) when not given. */
   readonly magic?: number;
+}
+
+/** Stops for an open position. Each stop is one way only: price, pips or percent. */
+export interface ModifyPositionInput {
+  readonly stopLoss?: number;
+  readonly stopLossPips?: number;
+  readonly stopLossPercent?: number;
+  readonly takeProfit?: number;
+  readonly takeProfitPips?: number;
+  readonly takeProfitPercent?: number;
+}
+
+/** A pending order's price and stops. Anything left out is kept. */
+export interface ModifyOrderInput extends ModifyPositionInput {
+  readonly price?: number;
+}
+
+/** Close part of a position by lots or by percent, not both. Nothing given closes it all. */
+export interface ClosePositionOptions {
+  readonly volume?: number;
+  readonly percent?: number;
+}
+
+/** Which positions to close, and what share of each (percent above 0, at most 100). */
+export interface ClosePositionsOptions {
+  readonly symbol?: string;
+  readonly filter?: CloseFilter;
+  readonly percent?: number;
 }
 
 export interface Execution extends Named {

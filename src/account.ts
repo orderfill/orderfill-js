@@ -10,7 +10,8 @@ import type {
   Candle,
   CandleQuery,
   Capabilities,
-  CloseFilter,
+  ClosePositionOptions,
+  ClosePositionsOptions,
   CloseSummary,
   AddAccountResult,
   ConnectAccountInput,
@@ -23,6 +24,8 @@ import type {
   Invoice,
   KeyScope,
   MarginInput,
+  ModifyOrderInput,
+  ModifyPositionInput,
   MintedKey,
   Order,
   OrderCheck,
@@ -290,7 +293,7 @@ export class AccountHandle {
   /** Move a pending order's price or stops. Anything you leave out is kept. */
   modifyOrder(
     ticket: string,
-    changes: { price?: number; stopLoss?: number; takeProfit?: number },
+    changes: ModifyOrderInput,
     idempotencyKey?: string,
   ): Promise<OrderResult> {
     return this.#request<{ result: OrderResult }>(
@@ -306,7 +309,7 @@ export class AccountHandle {
 
   modifyPosition(
     ticket: string,
-    changes: { stopLoss?: number; takeProfit?: number },
+    changes: ModifyPositionInput,
     idempotencyKey?: string,
   ): Promise<OrderResult> {
     return this.#request<{ result: OrderResult }>(
@@ -320,13 +323,16 @@ export class AccountHandle {
     ).then((r) => r.result);
   }
 
-  /** Close at market, or part of it with `{ volume }`. */
-  closePosition(ticket: string, options: { volume?: number } = {}, idempotencyKey?: string): Promise<OrderResult> {
+  /** Close at market, or part of it with `{ volume }` (lots) or `{ percent }`. */
+  closePosition(ticket: string, options: ClosePositionOptions = {}, idempotencyKey?: string): Promise<OrderResult> {
     return this.#request<{ result: OrderResult }>(
       "DELETE",
       this.#path(`/positions/${encodeURIComponent(ticket)}`),
       {
-        query: { volume: options.volume === undefined ? undefined : String(options.volume) },
+        query: {
+          volume: options.volume === undefined ? undefined : String(options.volume),
+          percent: options.percent === undefined ? undefined : String(options.percent),
+        },
         idempotencyKey: idempotencyKey ?? crypto.randomUUID(),
         ws: { method: "positions.close", params: { accountId: this.#id, ticket, ...options } },
       },
@@ -339,11 +345,15 @@ export class AccountHandle {
    * in `pending`: they are not failures.
    */
   closePositions(
-    options: { symbol?: string; filter?: CloseFilter } = {},
+    options: ClosePositionsOptions = {},
     idempotencyKey?: string,
   ): Promise<CloseSummary> {
     return this.#request<{ result: CloseSummary }>("DELETE", this.#path("/positions"), {
-      query: { symbol: options.symbol, filter: options.filter },
+      query: {
+        symbol: options.symbol,
+        filter: options.filter,
+        percent: options.percent === undefined ? undefined : String(options.percent),
+      },
       idempotencyKey: idempotencyKey ?? crypto.randomUUID(),
       ws: { method: "positions.closeAll", params: { accountId: this.#id, ...options } },
     }).then((r) => r.result);
